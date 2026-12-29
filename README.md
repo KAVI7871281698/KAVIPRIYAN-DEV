@@ -5,7 +5,7 @@ The React site includes Home, About, Live Projects and a password-protected edit
 ## Local setup
 
 1. Use Node.js 24 and run `npm ci`.
-2. Set `ADMIN_PASSWORD` in `.env.local` in the project root. Use a unique random password of at least 16 characters. Keep this file private. Never prefix the password variable with `VITE_`.
+2. Set `ADMIN_PASSWORD` in `.env.local` in the project root. Localhost accepts passwords of at least 8 characters. For a hosted site, use a unique random password of at least 16 characters. Keep this file private. Never prefix the password variable with `VITE_`.
 3. Run `npm run dev` and open `/admin` on the local address printed by Vite.
 4. Sign in using the value after `ADMIN_PASSWORD=`. Restart the server after changing the password. Sessions expire after eight hours or when the server restarts.
 

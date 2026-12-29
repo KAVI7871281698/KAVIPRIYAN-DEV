@@ -89,8 +89,11 @@ export function createPortfolioApp({ password, directory = 'public' }) {
 
   admin.use((req, res, next) => {
     res.set('Cache-Control', 'no-store')
-    if (!password || password.length < 16) {
-      return res.status(503).json({ error: 'Set ADMIN_PASSWORD to at least 16 characters on the server and restart.' })
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+      && ['localhost', '127.0.0.1', '[::1]'].includes(req.hostname)
+    const minimum = local ? 8 : 16
+    if (!password || password.length < minimum) {
+      return res.status(503).json({ error: `Set ADMIN_PASSWORD to at least ${minimum} characters on the server and restart.` })
     }
     if (req.method !== 'GET') {
       const origin = req.get('origin')
