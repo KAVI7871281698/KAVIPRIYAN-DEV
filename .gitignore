@@ -11,6 +11,18 @@ node_modules
 dist
 dist-ssr
 *.local
+*.local.*.tmp
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+.npm/
+.vite/
+coverage/
+portfolio-source.tar.gz
+public/portfolio.json.*.tmp
+public/resume.pdf.*.tmp
 
 # Editor directories and files
 .vscode/*

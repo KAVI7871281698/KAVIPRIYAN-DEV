@@ -1,0 +1,28 @@
+[Unit]
+Description=Kavipriyan portfolio API
+After=network.target
+
+[Service]
+Type=simple
+User=portfolio-api
+Group=portfolio-api
+WorkingDirectory=/var/www/portfolio/current
+ExecStart=/opt/portfolio-node/bin/node server/start.mjs
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=43127 PORTFOLIO_DIR=/var/lib/portfolio
+EnvironmentFile=/etc/portfolio.env
+StateDirectory=portfolio
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

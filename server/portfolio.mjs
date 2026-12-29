@@ -4,7 +4,7 @@ import { rateLimit } from 'express-rate-limit'
 import multer from 'multer'
 import { parse } from 'cookie'
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import sharp from 'sharp'
 import { PDFDocument } from 'pdf-lib'
@@ -73,6 +73,7 @@ export function createPortfolioApp({ password, directory = 'public' }) {
   mkdirSync(uploads, { recursive: true })
   if (!existsSync(metadata)) {
     if (!existsSync(resume) && existsSync('public/resume.pdf')) copyFileSync('public/resume.pdf', resume)
+    if (existsSync('public/uploads')) cpSync('public/uploads', uploads, { recursive: true, force: false })
     copyFileSync('public/portfolio.json', metadata)
   }
   const read = () => JSON.parse(readFileSync(metadata, 'utf8'))

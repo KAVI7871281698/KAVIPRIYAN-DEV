@@ -14,6 +14,7 @@ function mountPortfolio(server) {
 }
 
 export default defineConfig({
+  base: '/',
   devtools: false,
   server: {
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/portfolio-inbox.local*'] },
