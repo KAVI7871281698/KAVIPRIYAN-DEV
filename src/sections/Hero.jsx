@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { skills } from '../data/skills.js'
-
-const contactUrl = import.meta.env.VITE_CONTACT_URL || 'mailto:?subject=Portfolio%20inquiry'
+import ContactLink from '../components/ContactLink.jsx'
 
 export default function Hero() {
   return (
@@ -14,12 +13,7 @@ export default function Hero() {
         focus on clean architecture, performance, and great user experience.
       </p>
       <div className="hero-actions">
-        <a className="contact-link" href={contactUrl}>
-          Get in Touch
-          <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2" fill="none">
-            <path d="M5 19 19 5M5 5h14v14" />
-          </svg>
-        </a>
+        <ContactLink />
         <Link className="about-link" to="/about">
           More About Me
           <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2" fill="none">

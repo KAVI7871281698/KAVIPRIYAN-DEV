@@ -17,6 +17,12 @@ The React site includes Home, About, Live Projects and a password-protected edit
 - Select a readable, unencrypted PDF up to 5 MB and choose **Publish résumé**. This replaces the public PDF. **View Résumé** appears on `/about` after the first upload.
 - Check the public pages, then sign out. Published text, links, images and the résumé are public.
 
+## Contact
+
+Both Get in Touch buttons open `/contact`. In Admin, use **Contact links** to publish the WhatsApp number with its country code, GitHub and LinkedIn profile URLs, and contact email. Blank entries stay disabled. Publishing a PDF updates the About link and the Contact download.
+
+Form submissions go to **Contact inbox** in Admin. Open it or select **Refresh** to see messages. The inbox stores up to 1,000 messages. Delete old messages when needed. The server keeps `portfolio-inbox.local` in the project root by default or inside the configured external storage directory. Keep the inbox private and outside public and static hosting directories. The form requires the Node server and does not send email notifications.
+
 ## Hosting and backups
 
 Run `npm run build` followed by `npm start` from the project root. By default the site runs at http://127.0.0.1:3000. A static copy of `dist` can show a snapshot of the portfolio. Saving changes requires the Node server.

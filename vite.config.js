@@ -6,7 +6,7 @@ function mountPortfolio(server) {
   const env = loadEnv(server.config.mode, server.config.root, ['ADMIN_', 'PORTFOLIO_'])
   const app = createPortfolioApp({ password: env.ADMIN_PASSWORD, directory: env.PORTFOLIO_DIR })
   server.middlewares.use((req, res, next) => {
-    if (/^\/(api\/admin|uploads|portfolio\.json|resume\.pdf)([/?]|$)/.test(req.url)) {
+    if (/^\/(api\/(admin|contact)|uploads|portfolio\.json|resume\.pdf)([/?]|$)/.test(req.url)) {
       return app(req, res, next)
     }
     next()
@@ -16,7 +16,8 @@ function mountPortfolio(server) {
 export default defineConfig({
   devtools: false,
   server: {
-    watch: { ignored: ['**/public/uploads/**', '**/public/portfolio.json*', '**/public/resume.pdf*'] },
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/portfolio-inbox.local*'] },
+    watch: { ignored: ['**/portfolio-inbox.local*', '**/public/uploads/**', '**/public/portfolio.json*', '**/public/resume.pdf*'] },
   },
   plugins: [
     react(),

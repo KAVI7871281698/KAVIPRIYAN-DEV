@@ -14,6 +14,13 @@ export { default as react } from './logos/react.svg'
 export { default as vite } from './logos/vite.svg'
 
 // Icons
+export { default as github } from './icons/github.svg'
+export { default as whatsapp } from './icons/whatsapp.svg'
+export { default as linkedin } from './icons/linkedin.svg'
+export { default as mail } from './icons/mail.svg'
+export { default as html } from './icons/html.svg'
+export { default as css } from './icons/css.svg'
+export { default as javascript } from './icons/javascript.svg'
 export { default as profile } from './icons/profile.svg'
 export { default as laptop } from './icons/laptop.svg'
 export { default as phone } from './icons/phone.svg'

@@ -7,7 +7,7 @@ const app = createPortfolioApp({
   directory: process.env.PORTFOLIO_DIR,
 })
 app.use(express.static('dist'))
-app.get(['/', '/about', '/projects', '/admin'], (_req, res) => {
+app.get(['/', '/about', '/projects', '/contact', '/admin'], (_req, res) => {
   res.sendFile(resolve('dist/index.html'))
 })
 const port = Number(process.env.PORT || 3000)

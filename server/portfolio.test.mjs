@@ -40,6 +40,20 @@ test('admin edits persist, uploads are validated and public reads need no sessio
   cookie = session.split(';')[0]
   assert.equal((await admin('projects', null, 'POST', 'https://example.org')).status, 403)
 
+  const contact = { whatsapp: '+15550102030', email: 'test@example.com', github: 'https://github.com/example', linkedin: '' }
+  assert.equal((await admin('contact', JSON.stringify({ ...contact, github: 'javascript:alert(1)' }))).status, 400)
+  assert.equal((await admin('contact', JSON.stringify(contact))).status, 200)
+  const send = message => fetch(origin + '/api/contact', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message),
+  })
+  const inquiry = { name: 'Visitor', email: 'visitor@example.com', subject: 'Web project', message: 'Private inquiry' }
+  assert.equal((await send({ ...inquiry, email: 'bad' })).status, 400)
+  assert.equal((await send(inquiry)).status, 201)
+  assert.equal((await fetch(origin + '/api/admin/messages')).status, 401)
+  const published = await (await fetch(origin + '/portfolio.json')).json()
+  assert.deepEqual(published.contact, contact)
+  assert.ok(!JSON.stringify(published).includes(inquiry.message))
+
   const project = new FormData()
   project.set('title', 'Sample')
   project.set('description', 'Testing a project.')
@@ -87,6 +101,9 @@ test('admin edits persist, uploads are validated and public reads need no sessio
   assert.equal(saved.projects[0].title, 'Changed')
   assert.ok(saved.resume.updatedAt)
   cookie = (await login()).headers.get('set-cookie').split(';')[0]
+  const [received] = await (await admin('messages', null, 'GET')).json()
+  assert.equal(received.message, inquiry.message)
+  assert.deepEqual(await (await admin('messages/' + received.id, null, 'DELETE')).json(), [])
   assert.equal((await admin('projects/' + item.id, null, 'DELETE')).status, 200)
   assert.equal((await fetch(origin + replacement.image)).status, 404)
 })

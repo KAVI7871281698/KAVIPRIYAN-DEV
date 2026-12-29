@@ -4,6 +4,7 @@ import * as assets from './assets'
 import WindowTransition from './components/WindowTransition.jsx'
 import MainLayout from './layouts/MainLayout.jsx'
 import About from './pages/About.jsx'
+import Contact from './pages/Contact.jsx'
 import Home from './pages/Home.jsx'
 import Projects from './pages/Projects.jsx'
 import './App.css'
@@ -15,6 +16,7 @@ const pages = [
   { path: '/', Component: Home },
   { path: '/about', Component: About },
   { path: '/projects', Component: Projects },
+  { path: '/contact', Component: Contact },
 ]
 
 export default function App() {

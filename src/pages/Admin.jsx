@@ -18,6 +18,45 @@ async function request(path, method = 'GET', body) {
   return data
 }
 
+function Inbox() {
+  const [items, setItems] = useState([])
+  const [error, setError] = useState('')
+
+  async function load(id) {
+    if (id && !window.confirm('Delete this message-')) return
+    setError('')
+    try {
+      setItems(await request(id ? 'messages/' + id : 'messages', id ? 'DELETE' : 'GET'))
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  return (
+    <details className="admin-panel admin-inbox" onToggle={event => {
+      if (event.currentTarget.open) load()
+    }}>
+      <summary>Contact inbox</summary>
+      <div className="admin-row">
+        <p>{items.length} messages</p>
+        <button onClick={() => load()}>Refresh</button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {items.map(item => (
+        <article key={item.id}>
+          <div className="admin-row">
+            <h3>{item.subject}</h3>
+            <button className="danger" onClick={() => load(item.id)}>Delete</button>
+          </div>
+          <small>{item.name} ? {new Date(item.received).toLocaleString()}</small>
+          <a href={'mailto:' + item.email}>{item.email}</a>
+          <p>{item.message}</p>
+        </article>
+      ))}
+    </details>
+  )
+}
+
 export default function Admin() {
   const [content, setContent] = useState(null)
   const [editing, setEditing] = useState(null)
@@ -65,6 +104,7 @@ export default function Admin() {
 
   const notice = error ? <p role="alert">{error}</p> : message && <p role="status">{message}</p>
   const resume = content?.resume
+  const contact = content?.contact ?? {}
 
   return (
     <div className="admin-page">
@@ -126,7 +166,7 @@ export default function Admin() {
             <form className="admin-panel admin-resume" key={resume?.updatedAt ?? 'new'}
               onSubmit={event => {
                 event.preventDefault()
-                submit('resume', new FormData(event.currentTarget), 'Résumé published on the About page.')
+                submit('resume', new FormData(event.currentTarget), 'Résumé published on About and Contact.')
               }}>
               <h2>Résumé</h2>
               {resume ? (
@@ -134,7 +174,7 @@ export default function Admin() {
                   <a href={resumeUrl(resume)} target="_blank" rel="noreferrer">View current PDF ↗</a>
                   <small>Updated {new Date(resume.updatedAt).toLocaleString()}</small>
                 </>
-              ) : <p>Upload a PDF to show a résumé link on your About page.</p>}
+              ) : <p>Upload a PDF to show a résumé link on About and Contact.</p>}
               <label>
                 {resume ? 'Replace résumé' : 'Choose résumé'}
                 <input type="file" name="resume" required accept="application/pdf,.pdf" />
@@ -142,6 +182,29 @@ export default function Admin() {
               </label>
               <button className="primary" disabled={Boolean(editing)}>Publish résumé</button>
               {editing && <small>Finish editing the project first.</small>}
+            </form>
+            <Inbox />
+            <form className="admin-panel" onSubmit={event => {
+              event.preventDefault()
+              const values = Object.fromEntries(new FormData(event.currentTarget))
+              values.whatsapp = values.whatsapp.replace(/[ ()-]/g, '')
+              submit('contact', JSON.stringify(values), 'Contact links published.')
+            }}>
+              <h2>Contact links</h2>
+              <small>These details will be public.</small>
+              <label>WhatsApp with country code
+                <input type="tel" name="whatsapp" defaultValue={contact.whatsapp} />
+              </label>
+              <label>GitHub URL
+                <input type="url" name="github" defaultValue={contact.github} />
+              </label>
+              <label>LinkedIn URL
+                <input type="url" name="linkedin" defaultValue={contact.linkedin} />
+              </label>
+              <label>Email address
+                <input type="email" name="email" defaultValue={contact.email} />
+              </label>
+              <button className="primary" disabled={Boolean(editing)}>Save contact links</button>
             </form>
           </fieldset>
         </div>

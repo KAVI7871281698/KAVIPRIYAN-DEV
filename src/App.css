@@ -47,8 +47,7 @@
   pointer-events: none;
 }
 
-.about-page .site-nav,
-.projects-page .site-nav {
+.about-page .site-nav {
   position: absolute;
   top: 2.5svh;
   right: 4vw;
@@ -343,8 +342,7 @@
 }
 
 @media (max-width: 940px), (max-aspect-ratio: 11/10) {
-  .about-page .site-nav,
-  .projects-page .site-nav {
+  .about-page .site-nav {
     top: 1rem;
     right: 6vw;
   }

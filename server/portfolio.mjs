@@ -1,4 +1,5 @@
 import express from 'express'
+import { setupContact } from './contact.mjs'
 import { rateLimit } from 'express-rate-limit'
 import multer from 'multer'
 import { parse } from 'cookie'
@@ -70,7 +71,10 @@ export function createPortfolioApp({ password, directory = 'public' }) {
   const uploads = join(root, 'uploads')
   const resume = join(root, 'resume.pdf')
   mkdirSync(uploads, { recursive: true })
-  if (!existsSync(metadata)) copyFileSync('public/portfolio.json', metadata)
+  if (!existsSync(metadata)) {
+    if (!existsSync(resume) && existsSync('public/resume.pdf')) copyFileSync('public/resume.pdf', resume)
+    copyFileSync('public/portfolio.json', metadata)
+  }
   const read = () => JSON.parse(readFileSync(metadata, 'utf8'))
   const save = data => replaceFile(metadata, JSON.stringify(data, null, 2) + '\n')
 
@@ -82,6 +86,7 @@ export function createPortfolioApp({ password, directory = 'public' }) {
   })
 
   const admin = express.Router()
+  const contactAdmin = setupContact(app, root, read, save, replaceFile)
   const sessions = new Map()
   const lifetime = 8 * 60 * 60 * 1000
   const cookieName = 'portfolio_session'
@@ -131,6 +136,7 @@ export function createPortfolioApp({ password, directory = 'public' }) {
     }
     next()
   })
+  admin.use(contactAdmin)
   admin.get('/session', (_req, res) => res.json(read()))
   admin.post('/logout', (req, res) => {
     sessions.delete(req.token)
