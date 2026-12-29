@@ -1,0 +1,29 @@
+{
+  "projects": [
+    {
+      "id": "farm-signals",
+      "title": "Farm Signals",
+      "image": "farmSignals",
+      "description": "Track farm plots, crop health and field surveys in one dashboard.",
+      "technologies": [
+        "Python",
+        "Django"
+      ],
+      "url": "https://farm-software.vercel.app/",
+      "requiresLogin": true
+    },
+    {
+      "id": "coffee-shop",
+      "title": "Coffee Shop",
+      "image": "coffeeShop",
+      "description": "Explore the café menu, compare drink prices and check opening hours.",
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "url": "https://kavi7871281698.github.io/Coffea-shop-web-page/coffea%20shop/coffea.html"
+    }
+  ],
+  "resume": null
+}
