@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { defaultSkills, getSkillIcon } from '../data/skills.js'
+import { searchTechnologyIcon } from '../utils/technologyIcon.js'
 
 function copySkills(skills) {
   return (skills ?? defaultSkills).map(skill => ({ ...skill }))
@@ -24,18 +25,7 @@ export default function SkillsEditor({ skills, onSave }) {
       setLookup(current => ({ ...current, [index]: 'searching' }))
       timers.push(setTimeout(async () => {
         try {
-          const query = encodeURIComponent(name)
-          let response = await fetch(`https://api.iconify.design/search?query=${query}&prefix=logos&limit=32`, {
-            signal: controller.signal,
-          })
-          let data = response.ok ? await response.json() : { icons: [] }
-          if (!data.icons?.length && !controller.signal.aborted) {
-            response = await fetch(`https://api.iconify.design/search?query=${query}&limit=32`, {
-              signal: controller.signal,
-            })
-            data = response.ok ? await response.json() : { icons: [] }
-          }
-          const icon = data.icons?.[0] || ''
+          const icon = await searchTechnologyIcon(name, controller.signal)
           if (controller.signal.aborted) return
           setItems(current => current.map((entry, entryIndex) =>
             entryIndex === index && entry.name.trim() === name && !entry.icon

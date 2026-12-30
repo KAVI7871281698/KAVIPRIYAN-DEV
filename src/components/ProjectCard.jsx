@@ -1,4 +1,5 @@
 import ContactLink from './ContactLink.jsx'
+import TechnologyIcon from './TechnologyIcon.jsx'
 import { projectImage, technologyIcons } from '../data/projects.js'
 
 export default function ProjectCard({ project, number }) {
@@ -16,7 +17,7 @@ export default function ProjectCard({ project, number }) {
               const icon = technologyIcons.get(tech.toLowerCase())
               return (
                 <li key={i}>
-                  {icon && <img src={icon} alt="" />}
+                  <TechnologyIcon name={tech} icon={icon} />
                   {tech}
                 </li>
               )
