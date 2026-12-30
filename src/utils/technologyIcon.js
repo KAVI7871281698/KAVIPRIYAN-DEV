@@ -1,6 +1,16 @@
+const knownIconIds = {
+  dart: 'logos:dart',
+  flutter: 'logos:flutter',
+  nextjs: 'logos:nextjs-icon',
+  postgresql: 'logos:postgresql',
+  postgres: 'logos:postgresql',
+}
+
 export async function searchTechnologyIcon(name, signal) {
   const cleanName = name.trim()
   if (!cleanName) return ''
+  const alias = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '')
+  if (knownIconIds[alias]) return knownIconIds[alias]
 
   const search = async prefix => {
     const params = new URLSearchParams({ query: cleanName, limit: '32' })
@@ -11,5 +21,5 @@ export async function searchTechnologyIcon(name, signal) {
     return data.icons?.[0] || ''
   }
 
-  return await search('logos') || await search('')
+  return await search('logos') || await search('') || ''
 }

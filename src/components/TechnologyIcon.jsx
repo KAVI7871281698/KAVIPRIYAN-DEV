@@ -21,6 +21,6 @@ export default function TechnologyIcon({ name, icon: savedIcon }) {
     return () => controller.abort()
   }, [name, savedIcon])
 
-  const src = getSkillIcon(icon) || (typeof icon === 'string' && /^https:\/\//.test(icon) ? icon : null)
+  const src = getSkillIcon(icon) || (typeof icon === 'string' && /^(https?:\/\/|\/|data:image\/)/.test(icon) ? icon : null)
   return src ? <img src={src} alt="" aria-hidden="true" /> : null
 }
