@@ -169,6 +169,20 @@ export function createPortfolioApp({ password, directory = 'public' }) {
     }
   }
 
+  admin.post('/projects/order', express.json({ limit: '8kb' }), (req, res) => {
+    const data = read()
+    const ids = req.body?.ids
+    const currentIds = data.projects.map(project => project.id)
+    if (!Array.isArray(ids) || ids.length !== currentIds.length || ids.some(id => typeof id !== 'string')
+      || new Set(ids).size !== currentIds.length || ids.some(id => !currentIds.includes(id))) {
+      invalid('Project order is out of date. Reload the page and try again.')
+    }
+    const projectsById = new Map(data.projects.map(project => [project.id, project]))
+    data.projects = ids.map(id => projectsById.get(id))
+    save(data)
+    res.json(data)
+  })
+
   admin.post(['/projects', '/projects/:id'], upload.single('image'), async (req, res) => {
     const fields = projectFields(req.body)
     const image = await projectImage(req.file)

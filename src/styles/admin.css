@@ -252,9 +252,26 @@
   background: #252333;
 }
 .admin-project-info { min-width: 0; }
+.admin-project-position {
+  display: inline-block;
+  margin-bottom: .3rem;
+  color: #aaa5bb;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
 .admin-project-info h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-project-info a { display: inline-block; margin-top: .3rem; font-size: .83rem; text-decoration: none; }
 .admin-project-actions { display: flex; align-items: center; gap: .45rem; }
+.admin-project-order { display: flex; gap: .25rem; }
+.admin-page .admin-project-order button {
+  width: 2.25rem;
+  min-height: 2.4rem;
+  padding: .25rem;
+  color: #d5c4ff;
+  font-size: 1.1rem;
+}
 .admin-empty {
   padding: 1rem;
   border: 1px dashed #ffffff2b;

@@ -109,6 +109,15 @@ export default function Admin() {
     }
   }
 
+  function moveProject(project, direction) {
+    const projects = [...content.projects]
+    const index = projects.findIndex(item => item.id === project.id)
+    const nextIndex = index + direction
+    if (index < 0 || nextIndex < 0 || nextIndex >= projects.length) return
+    ;[projects[index], projects[nextIndex]] = [projects[nextIndex], projects[index]]
+    submit('projects/order', JSON.stringify({ ids: projects.map(item => item.id) }), 'Project order saved.')
+  }
+
   const notice = error ? <p className="admin-notice" role="alert">{error}</p>
     : message && <p className="admin-notice" role="status">{message}</p>
   const resume = content?.resume
@@ -174,16 +183,25 @@ export default function Admin() {
                   {!content.projects.length && (
                     <p className="admin-empty">Your published projects will appear here. Add your first project to get started.</p>
                   )}
-                  {content.projects.map(project => (
+                  {content.projects.map((project, index) => (
                     <div className="admin-project" key={project.id}>
                       <img src={projectImage(project.image)} alt="" />
                       <div className="admin-project-info">
+                        <span className="admin-project-position">Position {index + 1}</span>
                         <h3>{project.title}</h3>
                         <a href={project.url} target="_blank" rel="noreferrer">
                           Open project <span aria-hidden="true">↗</span>
                         </a>
                       </div>
                       <div className="admin-project-actions">
+                        <div className="admin-project-order" aria-label={`Order controls for ${project.title}`}>
+                          <button type="button" aria-label={`Move ${project.title} up`} title="Move up"
+                            disabled={index === 0}
+                            onClick={() => moveProject(project, -1)}>↑</button>
+                          <button type="button" aria-label={`Move ${project.title} down`} title="Move down"
+                            disabled={index === content.projects.length - 1}
+                            onClick={() => moveProject(project, 1)}>↓</button>
+                        </div>
                         <button type="button" onClick={() => edit(project)}>Edit</button>
                         <button type="button" className="danger" onClick={() => remove(project)}>Delete</button>
                       </div>
