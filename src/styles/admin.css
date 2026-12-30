@@ -81,7 +81,7 @@
 .admin-page label.editor-check { display: flex; align-items: center; }
 .editor-check input { width: 1.15rem; height: 1.15rem; accent-color: #9659ff; }
 
-.admin-page input:not([type=checkbox]), .admin-page textarea {
+.admin-page input:not([type=checkbox]), .admin-page textarea, .admin-page select {
   background: #0c0b1c;
   color: white;
   width: 100%;
@@ -95,6 +95,7 @@
 }
 
 .admin-page textarea { resize: vertical; }
+.admin-page select { cursor: pointer; }
 .admin-page input[type=file]::file-selector-button {
   border: 0;
   border-radius: .35rem;
@@ -159,6 +160,18 @@
 .admin-content > p { margin-top: 1rem; }
 .admin-page [role=alert] { color: #ffbdc6; background: #6e273579; }
 
+.admin-skills > p { margin: .9rem 0 0; }
+.admin-skills-list { display: grid; gap: .8rem; margin: 1rem 0; }
+.admin-skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, .65fr) 2.5rem auto;
+  align-items: end;
+  gap: .7rem;
+  padding-top: .8rem;
+  border-top: 1px solid #ffffff1a;
+}
+.admin-skill-icon { width: 2.2rem; height: 2.2rem; object-fit: contain; margin-bottom: .55rem; }
+
 @media (max-width: 920px) {
   .admin-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -173,6 +186,8 @@
   .admin-page .admin-brand { font-size: .95rem; }
   .admin-page h2 { font-size: 1.1rem; }
   .admin-brand img { width: 2rem; }
+  .admin-skill-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .admin-skill-icon { margin: 0; }
 }
 
 .admin-inbox summary { font: 700 1.3rem var(--font-display); cursor: pointer; }

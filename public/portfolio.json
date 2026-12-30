@@ -1,4 +1,11 @@
 {
+  "skills": [
+    { "name": "Flutter", "icon": "flutter" },
+    { "name": "Python", "icon": "python" },
+    { "name": "Django", "icon": "django" },
+    { "name": "React", "icon": "react" },
+    { "name": "Node.js", "icon": "node" }
+  ],
   "projects": [
     {
       "id": "farm-signals",

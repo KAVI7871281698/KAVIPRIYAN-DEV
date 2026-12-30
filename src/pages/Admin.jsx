@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as assets from '../assets'
 import ProjectEditor from '../components/ProjectEditor.jsx'
+import SkillsEditor from '../components/SkillsEditor.jsx'
 import { projectImage, resumeUrl } from '../data/projects.js'
 import '../styles/admin.css'
 
@@ -163,6 +164,8 @@ export default function Admin() {
                 </>
               )}
             </section>
+            <SkillsEditor skills={content.skills}
+              onSave={items => submit('skills', JSON.stringify({ skills: items }), 'Homepage tech stack saved.')} />
             <form className="admin-panel admin-resume" key={resume?.updatedAt ?? 'new'}
               onSubmit={event => {
                 event.preventDefault()

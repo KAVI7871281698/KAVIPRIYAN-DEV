@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom'
-import { skills } from '../data/skills.js'
+import usePortfolio from '../hooks/usePortfolio.js'
+import { defaultSkills, getSkillIcon } from '../data/skills.js'
 import ContactLink from '../components/ContactLink.jsx'
 
 export default function Hero() {
+  const portfolio = usePortfolio()
+  const skills = portfolio?.skills ?? defaultSkills
+
   return (
     <section className="hero" aria-labelledby="hero-title">
       <p className="greeting">Hello, I&rsquo;m</p>
@@ -22,9 +26,9 @@ export default function Hero() {
         </Link>
       </div>
       <ul className="stack" aria-label="Technologies">
-        {skills.map(({ name, icon }) => (
-          <li key={name}>
-            <img src={icon} alt="" width="48" height="48" />
+        {skills.map(({ name, icon }, index) => (
+          <li key={`${name}-${index}`}>
+            {getSkillIcon(icon) && <img src={getSkillIcon(icon)} alt="" width="48" height="48" />}
             {name}
           </li>
         ))}

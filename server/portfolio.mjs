@@ -14,6 +14,8 @@ const upload = multer({
   limits: { files: 1, fileSize: 5 * 1024 * 1024, fields: 6, fieldSize: 4096 },
 })
 
+const skillIcons = new Set(['', 'flutter', 'python', 'django', 'react', 'node', 'firebase', 'docker', 'javascript', 'html', 'css'])
+
 function invalid(message) {
   throw Object.assign(new Error(message), { status: 400 })
 }
@@ -40,6 +42,21 @@ function projectFields(body) {
     url: new URL(url).href,
     requiresLogin: body.requiresLogin === 'on',
   }
+}
+
+function skillFields(value) {
+  if (!Array.isArray(value) || value.length > 12) invalid('Add up to 12 technologies.')
+  const names = new Set()
+  return value.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) invalid('Check the technology list.')
+    const name = field(item.name, 'technology name', 40)
+    const icon = item.icon ?? ''
+    if (typeof icon !== 'string' || !skillIcons.has(icon)) invalid('Choose a supported technology logo.')
+    const key = name.toLowerCase()
+    if (names.has(key)) invalid('Technology names must be unique.')
+    names.add(key)
+    return { name, icon }
+  })
 }
 
 async function projectImage(file) {
@@ -189,6 +206,13 @@ export function createPortfolioApp({ password, directory = 'public' }) {
     const data = read()
     replaceFile(resume, bytes)
     data.resume = { updatedAt: Date.now(), size: bytes.length }
+    save(data)
+    res.json(data)
+  })
+
+  admin.post('/skills', express.json({ limit: '8kb' }), (req, res) => {
+    const data = read()
+    data.skills = skillFields(req.body?.skills)
     save(data)
     res.json(data)
   })
