@@ -1,0 +1,26 @@
+name: Deploy portfolio to EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64, kavi-portfolio]
+    timeout-minutes: 20
+    steps:
+      - name: Pull, build, and restart the portfolio
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /home/ec2-user/kavi-portfolio
+          git pull --ff-only origin main
+          npm-24 ci
+          npm-24 run build
+          sudo /usr/bin/systemctl restart kavi-portfolio.service
+          /usr/bin/systemctl is-active --quiet kavi-portfolio.service
