@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { defaultSkills, getSkillIcon, skillIconOptions } from '../data/skills.js'
 
 function copySkills(skills) {
@@ -44,7 +44,11 @@ export default function SkillsEditor({ skills, onSave }) {
                 ))}
               </select>
             </label>
-            {getSkillIcon(item.icon) && <img className="admin-skill-icon" src={getSkillIcon(item.icon)} alt="" />}
+            <span className="admin-skill-preview">
+              {getSkillIcon(item.icon)
+                ? <img src={getSkillIcon(item.icon)} alt="" />
+                : <span aria-hidden="true">No logo</span>}
+            </span>
             <button type="button" className="danger" aria-label={`Remove ${item.name || 'technology'}`}
               onClick={() => setItems(current => current.filter((_skill, itemIndex) => itemIndex !== index))}>
               Remove

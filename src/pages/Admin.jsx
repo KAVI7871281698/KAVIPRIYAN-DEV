@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import * as assets from '../assets'
 import ProjectEditor from '../components/ProjectEditor.jsx'
 import SkillsEditor from '../components/SkillsEditor.jsx'
@@ -22,12 +22,14 @@ async function request(path, method = 'GET', body) {
 function Inbox() {
   const [items, setItems] = useState([])
   const [error, setError] = useState('')
+  const [loaded, setLoaded] = useState(false)
 
   async function load(id) {
-    if (id && !window.confirm('Delete this message-')) return
+    if (id && !window.confirm('Delete this message?')) return
     setError('')
     try {
       setItems(await request(id ? 'messages/' + id : 'messages', id ? 'DELETE' : 'GET'))
+      setLoaded(true)
     } catch (err) {
       setError(err.message)
     }
@@ -37,19 +39,23 @@ function Inbox() {
     <details className="admin-panel admin-inbox" onToggle={event => {
       if (event.currentTarget.open) load()
     }}>
-      <summary>Contact inbox</summary>
-      <div className="admin-row">
+      <summary>
+        <span>Contact inbox</span>
+        <span className="admin-inbox-count">{items.length}</span>
+      </summary>
+      <div className="admin-row admin-inbox-tools">
         <p>{items.length} messages</p>
-        <button onClick={() => load()}>Refresh</button>
+        <button type="button" onClick={() => load()}>Refresh</button>
       </div>
       {error && <p role="alert">{error}</p>}
+      {!items.length && !error && loaded && <p className="admin-empty">Your inbox is empty.</p>}
       {items.map(item => (
         <article key={item.id}>
           <div className="admin-row">
             <h3>{item.subject}</h3>
-            <button className="danger" onClick={() => load(item.id)}>Delete</button>
+            <button type="button" className="danger" onClick={() => load(item.id)}>Delete</button>
           </div>
-          <small>{item.name} ? {new Date(item.received).toLocaleString()}</small>
+          <small>{item.name} · {new Date(item.received).toLocaleString()}</small>
           <a href={'mailto:' + item.email}>{item.email}</a>
           <p>{item.message}</p>
         </article>
@@ -98,12 +104,13 @@ export default function Admin() {
   }
 
   function remove(project) {
-    if (window.confirm(`Remove “${project.title}” from the live projects page?`)) {
+    if (window.confirm('Remove "' + project.title + '" from the live projects page?')) {
       submit('projects/' + project.id, null, 'Project removed.', 'DELETE')
     }
   }
 
-  const notice = error ? <p role="alert">{error}</p> : message && <p role="status">{message}</p>
+  const notice = error ? <p className="admin-notice" role="alert">{error}</p>
+    : message && <p className="admin-notice" role="status">{message}</p>
   const resume = content?.resume
   const contact = content?.contact ?? {}
 
@@ -111,9 +118,18 @@ export default function Admin() {
     <div className="admin-page">
       <title>Portfolio admin | Kavipriyan R</title>
       <meta name="robots" content="noindex" />
-      <header className="admin-row">
-        <a className="admin-brand" href="/"><img src={assets.kr} alt="KR" />Portfolio admin</a>
-        {content && <button disabled={busy} onClick={() => submit('logout', null, 'Signed out.')}>Sign out</button>}
+      <header className="admin-topbar">
+        <a className="admin-brand" href="/">
+          <img src={assets.kr} alt="" />
+          <span><strong>Portfolio</strong><small>Admin workspace</small></span>
+        </a>
+        <div className="admin-header-actions">
+          <a className="admin-view-site" href="/" target="_blank" rel="noreferrer">
+            View website <span aria-hidden="true">↗</span>
+          </a>
+          {content && <button className="admin-signout" disabled={busy}
+            onClick={() => submit('logout', null, 'Signed out.')}>Sign out</button>}
+        </div>
       </header>
 
       {!content ? (
@@ -121,94 +137,126 @@ export default function Admin() {
           event.preventDefault()
           submit('login', JSON.stringify({ password: event.currentTarget.password.value }), '')
         }}>
+          <span className="admin-login-mark"><img src={assets.kr} alt="" /></span>
+          <p className="admin-eyebrow">PRIVATE AREA</p>
           <h1>Admin sign in</h1>
-          <p>Manage your live projects and résumé.</p>
+          <p>Sign in to manage your projects, homepage and contact details.</p>
           <label>
-            Password
+            Admin password
             <input type="password" name="password" autoComplete="current-password" required />
           </label>
           {notice}
           <button className="primary" disabled={busy}>{busy ? 'Please wait…' : 'Sign in'}</button>
-          <a href="/">← Back to portfolio</a>
+          <a href="/">Back to portfolio</a>
         </form>
       ) : (
         <div className="admin-content">
-          <div className="admin-row">
-            <h1>Your portfolio</h1>
-            <a href="/projects" target="_blank" rel="noreferrer">View live projects ↗</a>
+          <div className="admin-intro">
+            <p className="admin-eyebrow">PORTFOLIO CONTROL CENTER</p>
+            <h1>Manage your portfolio</h1>
+            <p>Update your work and public profile from one place.</p>
           </div>
           {notice}
-          <fieldset className="admin-grid" disabled={busy} aria-busy={busy}>
-            <section className="admin-panel">
+          <fieldset className="admin-dashboard" disabled={busy} aria-busy={busy}>
+            <section className="admin-panel admin-projects">
               {editing ? (
                 <ProjectEditor project={editing} onCancel={() => edit(null)}
                   onSave={form => submit(editing.id ? 'projects/' + editing.id : 'projects', form, 'Project published.')} />
               ) : (
                 <>
-                  <div className="admin-row">
-                    <h2>Projects ({content.projects.length})</h2>
-                    <button className="primary" onClick={() => edit({})}>+ Add project</button>
+                  <div className="admin-panel-heading">
+                    <div>
+                      <p className="admin-eyebrow">YOUR WORK</p>
+                      <h2>Projects <span className="admin-count">{content.projects.length}</span></h2>
+                    </div>
+                    <button type="button" className="primary" onClick={() => edit({})}>+ Add project</button>
                   </div>
-                  {!content.projects.length && <p>Add your first project to publish it here.</p>}
+                  {!content.projects.length && (
+                    <p className="admin-empty">Your published projects will appear here. Add your first project to get started.</p>
+                  )}
                   {content.projects.map(project => (
                     <div className="admin-project" key={project.id}>
                       <img src={projectImage(project.image)} alt="" />
-                      <div>
+                      <div className="admin-project-info">
                         <h3>{project.title}</h3>
-                        <a href={project.url} target="_blank" rel="noreferrer">Visit site ↗</a>
+                        <a href={project.url} target="_blank" rel="noreferrer">
+                          Open project <span aria-hidden="true">↗</span>
+                        </a>
                       </div>
-                      <button onClick={() => edit(project)}>Edit</button>
-                      <button className="danger" onClick={() => remove(project)}>Delete</button>
+                      <div className="admin-project-actions">
+                        <button type="button" onClick={() => edit(project)}>Edit</button>
+                        <button type="button" className="danger" onClick={() => remove(project)}>Delete</button>
+                      </div>
                     </div>
                   ))}
                 </>
               )}
             </section>
+
             <SkillsEditor skills={content.skills}
               onSave={items => submit('skills', JSON.stringify({ skills: items }), 'Homepage tech stack saved.')} />
-            <form className="admin-panel admin-resume" key={resume?.updatedAt ?? 'new'}
-              onSubmit={event => {
+
+            <aside className="admin-sidebar" aria-label="Portfolio settings">
+              <form className="admin-panel admin-resume" key={resume?.updatedAt ?? 'new'}
+                onSubmit={event => {
+                  event.preventDefault()
+                  submit('resume', new FormData(event.currentTarget), 'Résumé published on About and Contact.')
+                }}>
+                <div className="admin-panel-heading">
+                  <div>
+                    <p className="admin-eyebrow">DOCUMENT</p>
+                    <h2>Résumé</h2>
+                  </div>
+                  {resume && <span className="admin-status">Published</span>}
+                </div>
+                {resume ? (
+                  <>
+                    <a href={resumeUrl(resume)} target="_blank" rel="noreferrer">
+                      View current PDF <span aria-hidden="true">↗</span>
+                    </a>
+                    <small>Updated {new Date(resume.updatedAt).toLocaleString()}</small>
+                  </>
+                ) : <p>Publish a PDF to show it on your About and Contact pages.</p>}
+                <label>
+                  {resume ? 'Replace résumé' : 'Choose résumé PDF'}
+                  <input type="file" name="resume" required accept="application/pdf,.pdf" />
+                  <small>PDF file, up to 5 MB.</small>
+                </label>
+                <button className="primary" disabled={Boolean(editing)}>Publish résumé</button>
+                {editing && <small>Finish editing the project first.</small>}
+              </form>
+
+              <form className="admin-panel admin-contact" onSubmit={event => {
                 event.preventDefault()
-                submit('resume', new FormData(event.currentTarget), 'Résumé published on About and Contact.')
+                const values = Object.fromEntries(new FormData(event.currentTarget))
+                values.whatsapp = values.whatsapp.replace(/[ ()-]/g, '')
+                submit('contact', JSON.stringify(values), 'Contact links published.')
               }}>
-              <h2>Résumé</h2>
-              {resume ? (
-                <>
-                  <a href={resumeUrl(resume)} target="_blank" rel="noreferrer">View current PDF ↗</a>
-                  <small>Updated {new Date(resume.updatedAt).toLocaleString()}</small>
-                </>
-              ) : <p>Upload a PDF to show a résumé link on About and Contact.</p>}
-              <label>
-                {resume ? 'Replace résumé' : 'Choose résumé'}
-                <input type="file" name="resume" required accept="application/pdf,.pdf" />
-                <small>Public PDF, up to 5 MB.</small>
-              </label>
-              <button className="primary" disabled={Boolean(editing)}>Publish résumé</button>
-              {editing && <small>Finish editing the project first.</small>}
-            </form>
-            <Inbox />
-            <form className="admin-panel" onSubmit={event => {
-              event.preventDefault()
-              const values = Object.fromEntries(new FormData(event.currentTarget))
-              values.whatsapp = values.whatsapp.replace(/[ ()-]/g, '')
-              submit('contact', JSON.stringify(values), 'Contact links published.')
-            }}>
-              <h2>Contact links</h2>
-              <small>These details will be public.</small>
-              <label>WhatsApp with country code
-                <input type="tel" name="whatsapp" defaultValue={contact.whatsapp} />
-              </label>
-              <label>GitHub URL
-                <input type="url" name="github" defaultValue={contact.github} />
-              </label>
-              <label>LinkedIn URL
-                <input type="url" name="linkedin" defaultValue={contact.linkedin} />
-              </label>
-              <label>Email address
-                <input type="email" name="email" defaultValue={contact.email} />
-              </label>
-              <button className="primary" disabled={Boolean(editing)}>Save contact links</button>
-            </form>
+                <div className="admin-panel-heading">
+                  <div>
+                    <p className="admin-eyebrow">PUBLIC PROFILE</p>
+                    <h2>Contact links</h2>
+                  </div>
+                </div>
+                <p className="admin-help">These details are visible to visitors.</p>
+                <label>WhatsApp number
+                  <input type="tel" name="whatsapp" defaultValue={contact.whatsapp} placeholder="+91 98765 43210" />
+                  <small>Include your country code.</small>
+                </label>
+                <label>GitHub profile
+                  <input type="url" name="github" defaultValue={contact.github} placeholder="https://github.com/username" />
+                </label>
+                <label>LinkedIn profile
+                  <input type="url" name="linkedin" defaultValue={contact.linkedin} placeholder="https://linkedin.com/in/username" />
+                </label>
+                <label>Contact email
+                  <input type="email" name="email" defaultValue={contact.email} placeholder="you@example.com" />
+                </label>
+                <button className="primary" disabled={Boolean(editing)}>Save contact links</button>
+              </form>
+
+              <Inbox />
+            </aside>
           </fieldset>
         </div>
       )}
