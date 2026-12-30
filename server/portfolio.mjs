@@ -51,7 +51,9 @@ function skillFields(value) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) invalid('Check the technology list.')
     const name = field(item.name, 'technology name', 40)
     const icon = item.icon ?? ''
-    if (typeof icon !== 'string' || !skillIcons.has(icon)) invalid('Choose a supported technology logo.')
+    if (typeof icon !== 'string' || icon.length > 100 || (!skillIcons.has(icon) && !/^[a-z0-9-]+:[a-z0-9-]+$/i.test(icon))) {
+      invalid('Choose a valid technology icon.')
+    }
     const key = name.toLowerCase()
     if (names.has(key)) invalid('Technology names must be unique.')
     names.add(key)

@@ -13,20 +13,6 @@ const icons = {
   css: assets.css,
 }
 
-export const skillIconOptions = [
-  { value: '', label: 'No logo' },
-  { value: 'flutter', label: 'Flutter' },
-  { value: 'python', label: 'Python' },
-  { value: 'django', label: 'Django' },
-  { value: 'react', label: 'React' },
-  { value: 'node', label: 'Node.js' },
-  { value: 'firebase', label: 'Firebase' },
-  { value: 'docker', label: 'Docker' },
-  { value: 'javascript', label: 'JavaScript' },
-  { value: 'html', label: 'HTML' },
-  { value: 'css', label: 'CSS' },
-]
-
 export const defaultSkills = [
   { name: 'Flutter', icon: 'flutter' },
   { name: 'Python', icon: 'python' },
@@ -36,7 +22,10 @@ export const defaultSkills = [
 ]
 
 export function getSkillIcon(icon) {
-  return icons[icon] ?? null
+  if (icons[icon]) return icons[icon]
+  if (typeof icon !== 'string' || !/^[a-z0-9-]+:[a-z0-9-]+$/i.test(icon)) return null
+  const [prefix, name] = icon.split(':')
+  return `https://api.iconify.design/${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg?height=64`
 }
 
 export const skills = defaultSkills.map(skill => ({
